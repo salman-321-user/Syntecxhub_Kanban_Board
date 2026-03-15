@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>FlowBoard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f4f7fb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            margin: 0;
+            color: #1e293b;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.25);
+            padding: 1.8rem 1.8rem 2.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .board-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            gap: 1rem 0.5rem;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+        }
+
+        .title-section i {
+            font-size: 2rem;
+            color: #2f3e9e;
+            background: rgba(47, 62, 158, 0.08);
+            padding: 0.6rem;
+            border-radius: 18px;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+            color: #0b1e3c;
+        }
+
+        h1 span {
+            font-weight: 300;
+            color: #5b6d9e;
+            font-size: 1.2rem;
+            margin-left: 8px;
+        }
+
+        .info-button {
+            background: rgba(203, 213, 240, 0.5);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #3151b7;
+            cursor: help;
+            border: 1px solid rgba(79, 111, 205, 0.3);
+            transition: 0.2s;
+            margin-left: 2px;
+        }
+
+        .info-button i {
+            font-size: 0.65rem;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+        }
+
+        .info-button:hover {
+            background: #3151b7;
+            color: white;
+            border-color: #3151b7;
+        }
+
+        .features-tooltip {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 10px;
+            background: white;
+            border-radius: 24px;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 20px 35px -10px rgba(18, 35, 70, 0.25);
+            width: 280px;
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.7);
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.2s ease, transform 0.25s ease;
+            font-size: 0.95rem;
+            color: #1f2d52;
+        }
+
+        .title-section:hover .features-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .features-tooltip h3 {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.7rem;
+            color: #111f44;
+            border-bottom: 1px solid #eef3fd;
+            padding-bottom: 0.4rem;
+        }
+
+        .features-tooltip ul {
+            list-style: none;
+        }
+
+        .features-tooltip li {
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-tooltip li i {
+            font-size: 0.9rem;
+            width: 20px;
+            color: #3f5bc0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .board-actions {
+            display: flex;
+            gap: 0.7rem;
+        }
+
+        button {
+            background: white;
+            border: none;
+            padding: 0.65rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #1e2b45;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            border: 1px solid rgba(0,0,0,0.02);
+            font-family: 'Inter', sans-serif;
+        }
+
+        button i {
+            font-size: 1rem;
+            color: #3f52a0;
+        }
+
+        button:hover {
+            background: #fafcff;
+            box-shadow: 0 10px 20px -8px rgba(25, 42, 90, 0.2);
+            transform: translateY(-2px);
+            border-color: rgba(79, 105, 190, 0.2);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .board-columns {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            overflow-x: auto;
+            padding: 0.6rem 0.3rem 1.2rem;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+
+        .board-columns::-webkit-scrollbar {
+            height: 8px;
+        }
+        .board-columns::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 20px;
+        }
+        .board-columns::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        .column {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            min-width: 280px;
+            max-width: 320px;
+            width: 100%;
+            padding: 1.4rem 1rem 1.6rem;
+            box-shadow: 0 10px 25px -12px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.9) inset;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+
+        .column:hover {
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 28px -16px #1e293b30;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.3rem;
+            padding: 0 0.4rem;
+        }
+
+        .column-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #1b2a4a;
+        }
+
+        .column-title i {
+            font-size: 1.2rem;
+            color: #4361ee;
+            background: #e9edfc;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .card-counter {
+            background: #dee5f5;
+            color: #1f2b50;
+            border-radius: 30px;
+            padding: 0.1rem 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .add-card-btn {
+            background: transparent;
+            box-shadow: none;
+            padding: 0.3rem 0.9rem;
+            border: 1px dashed #b7c3e6;
+            color: #39509e;
+            font-size: 0.85rem;
+            width: fit-content;
+            margin-top: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .add-card-btn i {
+            font-size: 0.8rem;
+        }
+        .add-card-btn:hover {
+            background: white;
+            border: 1px solid #a3b6f0;
+        }
+
+        .cards-container {
+            min-height: 120px;
+            transition: 0.2s;
+        }
+
+        .card {
+            background: white;
+            border-radius: 22px;
+            padding: 1rem 1rem 0.9rem 1.2rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 4px 14px -4px rgba(37, 44, 97, 0.1), 0 0 0 1px rgba(148, 163, 184, 0.08);
+            cursor: grab;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+            border: 1px solid rgba(255,255,255,0.7);
+            animation: cardAppear 0.3s ease;
+            position: relative;
+        }
+
+        .card:active {
+            cursor: grabbing;
+            box-shadow: 0 15px 25px -12px #1f2d6e40;
+            scale: 1.01;
+        }
+
+        @keyframes cardAppear {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .card.dragging {
+            opacity: 0.3;
+            transform: scale(0.98);
+        }
+
+        .card p {
+            font-weight: 500;
+            word-break: break-word;
+            font-size: 0.95rem;
+            color: #18243f;
+            margin-bottom: 0.8rem;
+            padding-right: 0.5rem;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #edf2f9;
+            padding-top: 0.65rem;
+            margin-top: 0.25rem;
+            font-size: 0.8rem;
+            color: #56698b;
+        }
+
+        .card-meta i {
+            color: #7889b9;
+            width: 1.1rem;
+        }
+
+        .delete-card {
+            background: transparent;
+            box-shadow: none;
+            padding: 4px 8px;
+            color: #8b9acb;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .delete-card:hover {
+            background: #fef2f2;
+            color: #c00;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .new-card-form {
+            background: #f9fcff;
+            border-radius: 22px;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid #dde9fd;
+            animation: fadeIn 0.2s;
+        }
+
+        .new-card-form input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #dfeaf5;
+            border-radius: 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            background: white;
+            margin-bottom: 0.6rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .new-card-form input:focus {
+            border-color: #4f6fcd;
+            box-shadow: 0 0 0 3px rgba(79,111,205,0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: flex-end;
+        }
+
+        .form-actions button {
+            padding: 0.45rem 1rem;
+            font-size: 0.85rem;
+            background: white;
+        }
+        .form-actions .save-btn {
+            background: #3151b7;
+            color: white;
+        }
+        .save-btn i {
+            color: white;
+        }
+
+        .empty-cards {
+            color: #9babc9;
+            font-size: 0.85rem;
+            font-style: italic;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            background: #f1f6fe55;
+            border-radius: 30px;
+        }
+
+        @media (max-width: 680px) {
+            .app-container { padding: 1.2rem; }
+            h1 { font-size: 1.5rem; }
+            .board-header { flex-direction: column; align-items: flex-start; }
+            .board-actions { align-self: flex-end; }
+            .column { min-width: 260px; }
+        }
+
+        .fa-spin {
+            animation: spin 2s linear infinite;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="board-header">
+        <div class="title-section">
+            <i class="fas fa-square-check"></i>
+            <h1>FlowBoard</h1>
+            <span class="info-button"><i class="fas fa-info"></i></span>
+            <div class="features-tooltip">
+                <h3><i class="fas fa-sparkles" style="margin-right: 6px;"></i> Features</h3>
+                <ul>
+                    <li><i class="fas fa-arrows-up-down-left-right"></i> Drag & drop cards</li>
+                    <li><i class="fas fa-floppy-disk"></i> Auto-save to browser</li>
+                    <li><i class="fas fa-plus-circle"></i> Add columns / cards</li>
+                    <li><i class="fas fa-trash-can"></i> Delete cards</li>
+                    <li><i class="fas fa-mobile-alt"></i> Fully responsive</li>
+                    <li><i class="fas fa-undo-alt"></i> Reset to default</li>
+                </ul>
+            </div>
+        </div>
+        <div class="board-actions">
+            <button id="addColumnBtn"><i class="fas fa-plus-circle"></i> New column</button>
+            <button id="clearStorageBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+        </div>
+    </div>
+
+    <div class="board-columns" id="boardColumns"></div>
+</div>
+
+<script>
+    (function() {
+        const DEFAULT_DATA = {
+            columns: [
+                { id: 'col-todo', title: 'To do', icon: 'fa-pen-to-square', cards: [] },
+                { id: 'col-progress', title: 'In progress', icon: 'fa-spinner', cards: [] },
+                { id: 'col-done', title: 'Done', icon: 'fa-check-double', cards: [] }
+            ]
+        };
+
+        DEFAULT_DATA.columns[0].cards = [
+            { id: 'c1', text: 'Design new homepage', date: '2025-04-02' },
+            { id: 'c2', text: 'Write user stories', date: '2025-04-03' }
+        ];
+        DEFAULT_DATA.columns[1].cards = [
+            { id: 'c3', text: 'Implement drag & drop', date: '2025-04-01' }
+        ];
+        DEFAULT_DATA.columns[2].cards = [
+            { id: 'c4', text: 'Morning standup', date: '2025-03-31' }
+        ];
+
+        let boardData = null;
+
+        function loadFromStorage() {
+            try {
+                const stored = localStorage.getItem('flowboard_data');
+                if (stored) {
+                    boardData = JSON.parse(stored);
+                    boardData.columns.forEach(col => {
+                        col.cards.forEach(card => {
+                            if (!card.date) {
+                                card.date = new Date().toISOString().slice(0,10);
+                            }
+                        });
+                    });
+                } else {
+                    boardData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+            } catch (e) {
+                boardData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('flowboard_data', JSON.stringify(boardData));
+        }
+
+        function genId() {
+            return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        const boardEl = document.getElementById('boardColumns');
+        let draggedCard = null;
+
+        function renderBoard() {
+            if (!boardData) return;
+            let html = '';
+            for (let i = 0; i < boardData.columns.length; i++) {
+                const col = boardData.columns[i];
+                const cardsHtml = col.cards.map(card => renderCard(card, i)).join('');
+                html += renderColumn(col, i, cardsHtml);
+            }
+            boardEl.innerHTML = html;
+            attachColumnListeners();
+        }
+
+        function renderColumn(col, colIndex, cardsHtml) {
+            return `
+                <div class="column" data-column-index="${colIndex}" data-column-id="${col.id}">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <i class="fas ${col.icon || 'fa-list'}"></i> ${col.title}
+                        </div>
+                        <span class="card-counter">${col.cards.length}</span>
+                    </div>
+                    <div class="cards-container" data-container="true" data-col="${colIndex}">
+                        ${cardsHtml || `<div class="empty-cards">✨ no cards yet</div>`}
+                    </div>
+                    <button class="add-card-btn" data-col-index="${colIndex}"><i class="fas fa-plus"></i> Add card</button>
+                </div>
+            `;
+        }
+
+        function renderCard(card, colIndex) {
+            return `
+                <div class="card" draggable="true" data-card-id="${card.id}" data-col-index="${colIndex}">
+                    <p>${escapeHtml(card.text)}</p>
+                    <div class="card-meta">
+                        <span><i class="far fa-calendar-alt"></i> ${card.date || 'no date'}</span>
+                        <button class="delete-card" data-card-id="${card.id}" data-col-index="${colIndex}" title="delete"><i class="fas fa-trash-can"></i></button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/[&<>"]/g, function(m) {
+                if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;'; if(m === '"') return '&quot;';
+                return m;
+            });
+        }
+
+        function attachColumnListeners() {
+            document.querySelectorAll('.add-card-btn').forEach(btn => {
+                btn.removeEventListener('click', showAddForm);
+                btn.addEventListener('click', showAddForm);
+            });
+
+            document.querySelectorAll('.delete-card').forEach(delBtn => {
+                delBtn.removeEventListener('click', deleteCardHandler);
+                delBtn.addEventListener('click', deleteCardHandler);
+            });
+
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.removeEventListener('dragstart', dragStart);
+                card.removeEventListener('dragend', dragEnd);
+                card.addEventListener('dragstart', dragStart);
+                card.addEventListener('dragend', dragEnd);
+            });
+
+            const containers = document.querySelectorAll('.cards-container');
+            containers.forEach(container => {
+                container.removeEventListener('dragover', dragOver);
+                container.removeEventListener('drop', drop);
+                container.addEventListener('dragover', dragOver);
+                container.addEventListener('drop', drop);
+            });
+        }
+
+        function dragStart(e) {
+            const card = e.target.closest('.card');
+            if (!card) return;
+            const colIdx = card.dataset.colIndex;
+            const cardId = card.dataset.cardId;
+            draggedCard = {
+                columnIndex: parseInt(colIdx),
+                cardId: cardId,
+                element: card
+            };
+            e.dataTransfer.setData('text/plain', cardId);
+            e.dataTransfer.effectAllowed = 'move';
+            card.classList.add('dragging');
+        }
+
+        function dragEnd(e) {
+            const card = e.target.closest('.card');
+            if (card) card.classList.remove('dragging');
+            draggedCard = null;
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            const container = e.target.closest('.cards-container');
+            if (!container || !draggedCard) return;
+
+            const targetColIndex = parseInt(container.dataset.col);
+            const sourceColIndex = draggedCard.columnIndex;
+            const cardId = draggedCard.cardId;
+
+            if (sourceColIndex === targetColIndex) {
+                document.querySelectorAll('.card').forEach(c => c.classList.remove('dragging'));
+                draggedCard = null;
+                return;
+            }
+
+            const sourceColumn = boardData.columns[sourceColIndex];
+            const targetColumn = boardData.columns[targetColIndex];
+            const cardIndex = sourceColumn.cards.findIndex(c => c.id === cardId);
+            if (cardIndex === -1) return;
+
+            const [movedCard] = sourceColumn.cards.splice(cardIndex, 1);
+            targetColumn.cards.push(movedCard);
+
+            saveToStorage();
+            renderBoard();
+        }
+
+        function showAddForm(e) {
+            const btn = e.currentTarget;
+            const colIndex = btn.dataset.colIndex;
+            const columnDiv = btn.closest('.column');
+            const container = columnDiv.querySelector('.cards-container');
+
+            if (columnDiv.querySelector('.new-card-form')) return;
+
+            const formHtml = `
+                <div class="new-card-form">
+                    <input type="text" id="card-input-${colIndex}" placeholder="e.g., design review" autofocus>
+                    <div class="form-actions">
+                        <button class="cancel-btn"><i class="fas fa-times"></i> Cancel</button>
+                        <button class="save-btn" data-col-index="${colIndex}"><i class="fas fa-check"></i> Save</button>
+                    </div>
+                </div>
+            `;
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = formHtml;
+            const formElement = tempDiv.firstElementChild;
+            container.insertAdjacentElement('afterbegin', formElement);
+
+            const inp = document.getElementById(`card-input-${colIndex}`);
+            if (inp) inp.focus();
+
+            formElement.querySelector('.cancel-btn').addEventListener('click', (ev) => {
+                ev.preventDefault();
+                formElement.remove();
+            });
+
+            formElement.querySelector('.save-btn').addEventListener('click', (ev) => {
+                ev.preventDefault();
+                const input = formElement.querySelector('input');
+                const text = input.value.trim();
+                if (!text) return;
+
+                const newCard = {
+                    id: genId(),
+                    text: text,
+                    date: new Date().toISOString().slice(0,10)
+                };
+                boardData.columns[colIndex].cards.push(newCard);
+                saveToStorage();
+                renderBoard();
+            });
+        }
+
+        function deleteCardHandler(e) {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            const cardId = btn.dataset.cardId;
+            const colIndex = parseInt(btn.dataset.colIndex);
+
+            const column = boardData.columns[colIndex];
+            if (!column) return;
+            const cardIdx = column.cards.findIndex(c => c.id === cardId);
+            if (cardIdx !== -1) {
+                column.cards.splice(cardIdx, 1);
+                saveToStorage();
+                renderBoard();
+            }
+        }
+
+        function addNewColumn() {
+            const title = prompt('Enter column name', 'New stage');
+            if (!title) return;
+            const newCol = {
+                id: 'col-' + genId(),
+                title: title,
+                icon: 'fa-list',
+                cards: []
+            };
+            boardData.columns.push(newCol);
+            saveToStorage();
+            renderBoard();
+        }
+
+        function resetBoard() {
+            if (confirm('Reset to default board? All current cards will be lost.')) {
+                boardData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                saveToStorage();
+                renderBoard();
+            }
+        }
+
+        loadFromStorage();
+        renderBoard();
+
+        document.getElementById('addColumnBtn').addEventListener('click', addNewColumn);
+        document.getElementById('clearStorageBtn').addEventListener('click', resetBoard);
+    })();
+</script>
+</body>
+</html>
